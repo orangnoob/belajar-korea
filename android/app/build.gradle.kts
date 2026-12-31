@@ -29,3 +29,26 @@ dependencies {
     implementation("androidx.core:core-splashscreen:1.0.1")
     implementation("androidx.activity:activity-ktx:1.10.0")
 }
+
+val syncWebsiteAsset by tasks.registering {
+    val sourceWebsite = rootProject.projectDir.parentFile.resolve("Korea.html")
+    val androidBridge = layout.projectDirectory.file("src/main/assets/android-bridge.js")
+    val bundledWebsite = layout.projectDirectory.file("src/main/assets/Korea.html")
+
+    inputs.file(sourceWebsite)
+    inputs.file(androidBridge)
+    outputs.file(bundledWebsite)
+
+    doLast {
+        val html = sourceWebsite.readText()
+        val bridge = androidBridge.asFile.readText()
+        check(html.contains("<script>")) { "Korea.html does not contain its application script." }
+        bundledWebsite.asFile.writeText(
+            html.replaceFirst("<script>", "<script>\\n$bridge\\n</script>\\n<script>")
+        )
+    }
+}
+
+tasks.named("preBuild").configure {
+    dependsOn(syncWebsiteAsset)
+}
