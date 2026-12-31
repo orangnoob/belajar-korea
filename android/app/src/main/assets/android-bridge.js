@@ -25,6 +25,17 @@
     }
     if (eventName === "end" || eventName === "error") delete utterances[id];
   };
+  try {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: function (text) {
+          window.AndroidBridge.copyText(String(text));
+          return Promise.resolve();
+        }
+      }
+    });
+  } catch (_) {}
   var speech = {
     speak: function (utterance) {
       if (!utterance) return;
