@@ -44,7 +44,7 @@ val syncWebsiteAsset by tasks.registering {
         val bridge = androidBridge.asFile.readText()
         check(html.contains("<script>")) { "Korea.html does not contain its application script." }
         bundledWebsite.asFile.writeText(
-            html.replaceFirst("<script>", "<script>\\n$bridge\\n</script>\\n<script>")
+            html.replaceFirst("<script>", "<script>\n$bridge\n</script>\n<script>")
         )
     }
 }
