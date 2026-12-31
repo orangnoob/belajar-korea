@@ -38,6 +38,7 @@ val syncWebsiteAsset by tasks.registering {
     inputs.file(sourceWebsite)
     inputs.file(androidBridge)
     outputs.file(bundledWebsite)
+    outputs.upToDateWhen { false }
 
     doLast {
         val html = sourceWebsite.readText()
