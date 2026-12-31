@@ -31,6 +31,7 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
     private var textToSpeech: TextToSpeech? = null
     private var ttsReady = false
+    private var ttsInitialized = false
     private val pendingSpeech = mutableListOf<Triple<String, String, Float>>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -114,11 +115,14 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
     }
 
     override fun onInit(status: Int) {
+        ttsInitialized = true
         ttsReady = status == TextToSpeech.SUCCESS
         if (ttsReady) {
             val result = textToSpeech?.setLanguage(Locale.KOREAN)
             ttsReady = result != TextToSpeech.LANG_MISSING_DATA &&
                 result != TextToSpeech.LANG_NOT_SUPPORTED
+        }
+        if (ttsReady) {
             textToSpeech?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(utteranceId: String?) {
                     utteranceId?.let { dispatchSpeechEvent("start", it) }
@@ -135,6 +139,8 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
                 }
             })
             pendingSpeech.toList().forEach { (id, text, rate) -> speakNow(id, text, rate) }
+        } else {
+            pendingSpeech.toList().forEach { (id, _, _) -> dispatchSpeechEvent("error", id) }
         }
         pendingSpeech.clear()
     }
@@ -185,7 +191,11 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         @JavascriptInterface
         fun speak(id: String, text: String, rate: Float) {
             runOnUiThread {
-                if (!ttsReady) pendingSpeech.add(Triple(id, text, rate)) else speakNow(id, text, rate)
+                when {
+                    !ttsInitialized -> pendingSpeech.add(Triple(id, text, rate))
+                    ttsReady -> speakNow(id, text, rate)
+                    else -> dispatchSpeechEvent("error", id)
+                }
             }
         }
         @JavascriptInterface
