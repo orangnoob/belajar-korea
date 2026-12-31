@@ -73,7 +73,8 @@ jobs:
         run: |
           test -s Korea.html
           test -s android/app/src/main/assets/Korea.html
-          grep -q "window.__hangeulNativeSpeech" android/app/src/main/assets/Korea.html
+          test -s android/app/src/main/assets/android-bridge.js
+          grep -q "window.__hangeulNativeSpeech" android/app/src/main/assets/android-bridge.js
           echo "Website source and Android asset are present."
 
       - name: Build release APK
