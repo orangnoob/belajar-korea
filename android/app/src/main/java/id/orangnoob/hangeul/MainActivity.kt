@@ -1,6 +1,8 @@
 package id.orangnoob.hangeul
 
 import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ContentValues
 import android.content.Intent
 import android.graphics.Color
@@ -201,6 +203,13 @@ class MainActivity : ComponentActivity(), TextToSpeech.OnInitListener {
         @JavascriptInterface
         fun cancelSpeech() {
             runOnUiThread { textToSpeech?.stop() }
+        }
+        @JavascriptInterface
+        fun copyText(text: String) {
+            runOnUiThread {
+                val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+                clipboard.setPrimaryClip(ClipData.newPlainText("hangeul", text))
+            }
         }
         @JavascriptInterface
         fun saveFile(name: String, mimeType: String, base64Data: String) {
